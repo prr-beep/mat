@@ -1,0 +1,2725 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sistema de Pedidos a Domicilio</title>
+  <!-- Bootstrap CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Bootstrap Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+  <style>
+    body {
+      padding: 20px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    .container-fluid {
+      background: rgba(255, 255, 255, 0.95);
+      border-radius: 20px;
+      padding: 30px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+      backdrop-filter: blur(10px);
+    }
+
+    .nav-tabs .nav-link {
+      border-radius: 15px 15px 0 0;
+      font-weight: 600;
+      margin-right: 5px;
+      color: #6c757d;
+    }
+
+    .nav-tabs .nav-link.active {
+      background: linear-gradient(135deg, #4f46e5, #7c3aed);
+      color: white !important;
+      border: none;
+    }
+
+    .low-stock {
+      color: #dc3545;
+      font-weight: bold;
+    }
+
+    .ok-stock {
+      color: #198754;
+      font-weight: bold;
+    }
+
+    .critical-stock {
+      color: #fd7e14;
+      font-weight: bold;
+      animation: pulse 2s infinite;
+    }
+
+    .status-pending {
+      background-color: #fff3cd !important;
+      color: #664d03;
+    }
+
+    .status-preparing {
+      background-color: #cce5ff !important;
+      color: #0c4a6e;
+    }
+
+    .status-delivered {
+      background-color: #d1ecf1 !important;
+      color: #0c5460;
+    }
+
+    .status-delivered {
+      background-color: #d4edda !important;
+      color: #155724;
+    }
+
+    .status-cancelled {
+      background-color: #f8d7da !important;
+      color: #721c24;
+    }
+
+    h1 {
+      margin-bottom: 30px;
+      color: #2d3748;
+      text-align: center;
+      font-weight: 700;
+    }
+
+    .card {
+      border: none;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+      border-radius: 15px;
+      margin-bottom: 20px;
+    }
+
+    .card-header {
+      background: linear-gradient(135deg, #4f46e5, #7c3aed);
+      color: white;
+      border-radius: 15px 15px 0 0 !important;
+      font-weight: 600;
+    }
+
+    .btn-custom {
+      border-radius: 10px;
+      font-weight: 500;
+      padding: 8px 16px;
+    }
+
+    .table th {
+      background: #f8f9fa;
+      font-weight: 600;
+      border: none;
+    }
+
+    .table td {
+      vertical-align: middle;
+      border: none;
+      border-bottom: 1px solid #e9ecef;
+    }
+
+    .product-preview {
+      max-width: 100px;
+      height: 80px;
+      object-fit: cover;
+      border-radius: 8px;
+      border: 2px solid #e9ecef;
+    }
+
+    .product-preview-large {
+      max-width: 200px;
+      height: 150px;
+      object-fit: cover;
+      border-radius: 12px;
+      border: 3px solid #e9ecef;
+    }
+
+    .admin-section {
+      background: linear-gradient(45deg, #f8f9fa, #e9ecef);
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+    /* Estilos para los filtros */
+.filter-group {
+    margin-bottom: 15px;
+}
+
+.filter-label {
+    font-weight: 600;
+    margin-bottom: 5px;
+    color: #495057;
+}
+
+#filter-indicator {
+    background: linear-gradient(45deg, #e3f2fd, #bbdefb);
+    border: 1px solid #90caf9;
+    border-left: 4px solid #2196f3;
+}
+
+/* Estilos para selects e inputs */
+.form-control:focus, .form-select:focus {
+    border-color: #667eea;
+    box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .filter-group .col-md-3,
+    .filter-group .col-md-2 {
+        margin-bottom: 10px;
+    }
+}
+
+    @keyframes pulse {
+      0%,
+      100% {
+        opacity: 1;
+      }
+
+      50% {
+        opacity: 0.5;
+      }
+    }
+
+    .suggestion-card {
+      background: linear-gradient(45deg, #e3f2fd, #f3e5f5);
+      border: 2px dashed #9c27b0;
+      border-radius: 12px;
+      padding: 15px;
+      margin: 10px 0;
+    }
+
+    .stock-badge {
+      padding: 4px 8px;
+      border-radius: 20px;
+      font-size: 0.8rem;
+    }
+
+    .stats-card {
+      background: linear-gradient(45deg, #4f46e5, #7c3aed);
+      color: white;
+      border-radius: 15px;
+      padding: 15px;
+      margin-bottom: 20px;
+      text-align: center;
+    }
+
+    .stats-number {
+      font-size: 2rem;
+      font-weight: bold;
+    }
+
+    /* Responsive Design Adjustments */
+    @media (max-width: 768px) {
+      h1 {
+        font-size: 1.8rem;
+      }
+
+      .nav-tabs .nav-link {
+        font-size: 0.8rem;
+        padding: 0.5rem;
+      }
+
+      .stats-card {
+        margin-bottom: 15px;
+      }
+
+      .container-fluid {
+        padding: 15px;
+      }
+
+      .product-preview {
+        max-width: 60px;
+        height: 50px;
+      }
+
+      /* Force single column layout in forms */
+      #order-form .col-md-6,
+      #order-form .col-md-3,
+      #order-form .col-12,
+      #product-form .col-md-6,
+      #product-form .col-md-3,
+      #product-form .col-12 {
+        flex: 0 0 100%;
+        max-width: 100%;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container-fluid">
+    <h1><i class="bi bi-shop"></i> Sistema de Pedidos </h1>
+
+    <!-- Navigation Tabs -->
+    <ul class="nav nav-tabs" id="mainTab" role="tablist">
+      <li class="nav-item" role="presentation">
+        <button class="nav-link" id="products-tab" data-bs-toggle="tab" data-bs-target="#products" type="button">
+          <i class="bi bi-box-seam"></i> Productos Disponibles
+        </button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button class="nav-link active" id="orders-tab" data-bs-toggle="tab" data-bs-target="#orders" type="button">
+          <i class="bi bi-list-check"></i> Gestión de Pedidos
+        </button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button class="nav-link" id="new-order-tab" data-bs-toggle="tab" data-bs-target="#new-order" type="button">
+          <i class="bi bi-plus-circle"></i> Nuevo Pedido
+        </button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button class="nav-link" id="admin-tab" data-bs-toggle="tab" data-bs-target="#admin" type="button">
+          <i class="bi bi-gear"></i> Administración
+        </button>
+      </li>
+    </ul>
+
+    <!-- Tab Content -->
+    <div class="tab-content" id="mainTabContent">
+      <!-- Products Tab -->
+      <div class="tab-pane fade show active" id="products" role="tabpanel" aria-labelledby="products-tab">
+        <div class="row">
+          <div class="col-md-8">
+            <h2><i class="bi bi-box-seam"></i> Productos</h2>
+            <div class="table-responsive">
+              <table class="table table-hover">
+                <thead>
+                  <tr>
+                    <th>Imagen</th>
+                    <th>Nombre</th>
+                    <th>Precio</th>
+                    <th>Stock</th>
+                    <th>Categoría</th>
+                    <th>Acciones</th>
+                  </tr>
+                </thead>
+                <tbody id="products-body">
+                  <!-- Aquí se insertan los productos -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="admin-section">
+              <h3><i class="bi bi-plus-square"></i> Agregar Producto</h3>
+              <!-- Sidebar product form: uses name attributes and a different id to avoid duplicate IDs.
+                   Submits using addNewProductFromForm(this) so existing JS (scoped) works. -->
+              <form id="product-form-sidebar" onsubmit="event.preventDefault(); addNewProductFromForm(this);">
+                <div class="mb-3">
+                  <label for="product-name-side" class="form-label">Nombre</label>
+                  <input type="text" class="form-control" id="product-name-side" name="product-name" required>
+                </div>
+                <div class="mb-3">
+                  <label for="product-price-side" class="form-label">Precio</label>
+                  <input type="number" class="form-control" id="product-price-side" name="product-price" required>
+                </div>
+                <div class="mb-3">
+                  <label for="product-stock-side" class="form-label">Stock</label>
+                  <input type="number" class="form-control" id="product-stock-side" name="product-stock" required>
+                </div>
+                <div class="mb-3">
+                  <label for="product-image-side" class="form-label">Imagen URL</label>
+                  <input type="url" class="form-control" id="product-image-side" name="product-image">
+                </div>
+                <div class="mb-3">
+                  <label for="product-category-side" class="form-label">Categoría</label>
+                  <input type="text" class="form-control" id="product-category-side" name="product-category">
+                </div>
+                <div class="mb-3">
+                  <label for="product-description-side" class="form-label">Descripción</label>
+                  <textarea class="form-control" id="product-description-side" name="product-description" rows="3"></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary btn-custom"><i class="bi bi-save"></i> Guardar</button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- GESTIÓN DE PEDIDOS -->
+       <div class="tab-pane fade show active" id="orders" role="tabpanel">
+        <div class="row mt-3">
+          <div class="col-md-3">
+            <div class="stats-card">
+              <i class="bi bi-cart fs-1"></i>
+              <div class="stats-number" id="total-orders">0</div>
+              <div>Pedidos Totales</div>
+            </div>
+          </div>
+          <div class="col-md-3">
+            <div class="stats-card">
+              <i class="bi bi-clock fs-1"></i>
+              <div class="stats-number" id="pending-orders">0</div>
+              <div>Pendientes</div>
+            </div>
+          </div>
+          <div class="col-md-3">
+            <div class="stats-card">
+              <i class="bi bi-truck fs-1"></i>
+              <div class="stats-number" id="delivered-orders">0</div>
+              <div>En Entrega</div>
+            </div>
+          </div>
+          <div class="col-md-3">
+            <div class="stats-card">
+              <i class="bi bi-currency-dollar fs-1"></i>
+              <div class="stats-number" id="total-revenue">$0</div>
+              <div>Ingresos Hoy</div>
+            </div>
+          </div>
+        </div>
+        <!-- Filtro de fechas -->
+        <div class="row mt-2">
+  <div class="col-md-3">
+    <input type="date" id="filter-date" class="form-control" placeholder="Filtrar por fecha" />
+  </div>
+  <div class="col-md-2">
+    <input type="week" id="filter-week" class="form-control" placeholder="Filtrar por semana" />
+  </div>
+  <div class="col-md-3">
+    <select id="filter-status" class="form-select">
+      <option value="">Todos los estados</option>
+      <option value="pending">Pendiente</option>
+      <option value="preparing">En preparación</option>
+      <option value="delivered">En entrega</option>
+      <option value="delivered">Entregado</option>
+      <option value="cancelled">Cancelado</option>
+    </select>
+  </div>
+  <div class="col-md-2">
+    <button class="btn btn-secondary w-100" id="clear-filters">
+      <i class="bi bi-x-circle"></i> Limpiar
+    </button>
+  </div>
+  <div class="col-md-2">
+    <button class="btn btn-info w-100" id="export-btn">
+      <i class="bi bi-download"></i> Exportar
+    </button>
+  </div>
+</div>
+
+<!-- Indicador de filtros activos -->
+<div id="filter-indicator" class="alert alert-info mt-2" style="display: none;">
+  <strong>Filtros aplicados:</strong> 
+  <span id="filter-text"></span>
+  <button class="btn btn-sm btn-outline-info ms-2" onclick="clearAllFilters()">
+    <i class="bi bi-x"></i> Limpiar
+  </button>
+</div>
+
+        <div class="card mt-3">
+          <div class="card-header">
+            <h3 class="mb-0"><i class="bi bi-list-check"></i> Gestión de Pedidos</h3>
+          </div>
+          <div class="card-body">
+            <div class="table-responsive">
+              <table class="table table-hover">
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Cliente</th>
+                    <th>Dirección</th>
+                    <th>Productos</th>
+                    <th>Total</th>
+                    <th>Estado</th>
+                    <th>Último Stock</th>
+                    <th>Acciones</th>
+                  </tr>
+                </thead>
+                <tbody id="orders-body">
+                  <!-- Los pedidos se cargarán aquí -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- Raw Materials Tab -->
+      <div class="tab-pane fade" id="raw-materials" role="tabpanel" aria-labelledby="raw-materials-tab">
+        <h2><i class="bi bi-archive"></i> Materias Primas</h2>
+        <p>Aquí podrás gestionar las materias primas.</p>
+      </div>
+
+      <!-- Recipes Tab -->
+      <div class="tab-pane fade" id="recipes" role="tabpanel" aria-labelledby="recipes-tab">
+        <h2><i class="bi bi-receipt"></i> Recetas</h2>
+        <div class="row">
+          <div class="col-md-8">
+            <div class="table-responsive">
+              <table class="table table-hover">
+                <thead>
+                  <tr>
+                    <th>Producto</th>
+                    <th>Ingredientes</th>
+                    <th>Tiempo de Preparación</th>
+                    <th>Acciones</th>
+                  </tr>
+                </thead>
+                <tbody id="recipes-body">
+                  <!-- Las recetas desde el backend se cargarán aquí -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="col-md-4">
+            <div class="card">
+              <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-book"></i> Nueva Receta</h5>
+              </div>
+              <div class="card-body">
+                <form id="recipe-form" class="row g-2">
+                  <div class="col-12">
+                    <label class="form-label">Vincular a producto existente</label>
+                    <select id="recipe-product-select" class="form-select">
+                      <option value="">-- Seleccionar producto --</option>
+                    </select>
+                  </div>
+                  <div class="col-12">
+                    <label class="form-label">Nombre del producto (si no existe)</label>
+                    <input type="text" id="recipe-product-name" class="form-control" placeholder="Nombre del producto">
+                  </div>
+                  <div class="col-6">
+                    <label class="form-label">Chef / Responsable</label>
+                    <input type="text" id="recipe-chef" class="form-control" placeholder="Nombre del chef">
+                  </div>
+                  <div class="col-6">
+                    <label class="form-label">Tiempo de preparación (min)</label>
+                    <input type="number" id="recipe-prep-time" class="form-control" min="0" placeholder="Minutos">
+                  </div>
+
+                  <div class="col-12">
+                    <label class="form-label">Ingredientes (Selecciona MP, cantidad y unidad)</label>
+                    <div id="recipe-ingredients-list" class="mb-2"></div>
+                    <div class="d-flex gap-2 mt-2">
+                      <button id="add-recipe-ingredient" type="button" class="btn btn-outline-secondary btn-sm"><i class="bi bi-plus"></i> Agregar ingrediente</button>
+                      <button type="submit" class="btn btn-success btn-sm ms-auto">Guardar Receta</button>
+                    </div>
+                  </div>
+                </form>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- End Recipes Tab -->
+
+      <!-- Inventory Tab -->
+      <div class="tab-pane fade" id="inventory" role="tabpanel" aria-labelledby="inventory-tab">
+        <h2><i class="bi bi-box"></i> Inventario</h2>
+        <div class="table-responsive">
+          <table class="table table-hover">
+            <thead>
+              <tr>
+                <th>Fecha</th>
+                <th>Producto</th>
+                <th>Tipo</th>
+                <th>Cantidad</th>
+                <th>Stock Resultante</th>
+              </tr>
+            </thead>
+            <tbody id="inventory-body">
+              <!-- Aquí se insertan los movimientos de inventario -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- NUEVO PEDIDO: formulario ahora en su propia pestaña -->
+      <div class="tab-pane fade" id="new-order" role="tabpanel" aria-labelledby="new-order-tab">
+        <div class="admin-section">
+          <h3><i class="bi bi-plus-square"></i> Crear Nuevo Pedido</h3>
+          <!-- Formulario de nuevo pedido (se muestra en la pestaña Nuevo Pedido) -->
+          <form id="order-form" class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label">Cliente</label>
+              <input type="text" id="customer-name" class="form-control" placeholder="Nombre del cliente" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Teléfono</label>
+              <input type="tel" id="customer-phone" class="form-control" placeholder="Teléfono" required>
+            </div>
+            <div class="col-12">
+              <label class="form-label">Dirección de Entrega</label>
+              <textarea id="delivery-address" class="form-control" rows="2" placeholder="Dirección completa"
+                required></textarea>
+            </div>
+
+            <div class="col-12">
+              <label class="form-label">Items del Pedido</label>
+              <div id="order-items-list" class="mb-2"></div>
+              <div class="mt-2">
+                <button type="button" id="add-order-item" class="btn btn-sm btn-outline-secondary"><i class="bi bi-plus"></i>
+                  Agregar item</button>
+              </div>
+            </div>
+
+            <div class="col-md-3">
+              <label class="form-label">Total</label>
+              <input type="text" id="order-total" class="form-control" readonly value="0.00">
+            </div>
+
+            <div class="col-12">
+              <button type="submit" class="btn btn-primary btn-custom"><i class="bi bi-check-circle"></i> Crear Pedido
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- ADMINISTRACIÓN -->
+      <div class="tab-pane fade" id="admin" role="tabpanel">
+        <div class="mt-3">
+
+          <!-- Sub-tabs para Administración -->
+          <ul class="nav nav-pills mb-3" id="adminTab" role="tablist">
+            <li class="nav-item" role="presentation">
+              <button class="nav-link active" id="add-product-tab" data-bs-toggle="pill" data-bs-target="#add-product">
+                <i class="bi bi-bag-plus"></i> Agregar Producto
+              </button>
+            </li>
+            <li class="nav-item" role="presentation">
+              <button class="nav-link" id="edit-product-tab" data-bs-toggle="pill" data-bs-target="#edit-product">
+                <i class="bi bi-pencil-square"></i> Editar Productos
+              </button>
+            </li>
+            <li class="nav-item" role="presentation">
+              <button class="nav-link" id="users-tab" data-bs-toggle="pill" data-bs-target="#users">
+                <i class="bi bi-people"></i> Usuarios
+              </button>
+            </li>
+            <li class="nav-item" role="presentation">
+              <button class="nav-link" id="admin-recipes-tab" data-bs-toggle="pill" data-bs-target="#admin-recipes">
+                <i class="bi bi-book"></i> Recetas
+              </button>
+            </li>
+            <li class="nav-item" role="presentation">
+              <button class="nav-link" id="pricing-tab" data-bs-toggle="pill" data-bs-target="#pricing">
+                <i class="bi bi-calculator"></i> Precios
+              </button>
+            </li>
+            <li class="nav-item" role="presentation">
+              <button class="nav-link" id="inventory-tab" data-bs-toggle="pill" data-bs-target="#inventory">
+                <i class="bi bi-boxes"></i> Inventarios
+              </button>
+            </li>
+            <li class="nav-item" role="presentation">
+              <button class="nav-link" id="suggestions-tab" data-bs-toggle="pill" data-bs-target="#suggestions">
+                <i class="bi bi-lightbulb"></i> Sugerencias
+              </button>
+            </li>
+            <li class="nav-item" role="presentation">
+              <button class="nav-link" id="accounting-tab" data-bs-toggle="pill" data-bs-target="#accounting">
+                <i class="bi bi-file-earmark-text"></i> Contabilidad
+              </button>
+            </li>
+          </ul>
+
+          <div class="tab-content" id="adminTabContent">
+
+            <!-- AGREGAR PRODUCTO -->
+            <div class="tab-pane fade show active" id="add-product" role="tabpanel">
+              <div class="card">
+                <div class="card-header">
+                  <h4 class="mb-0"><i class="bi bi-bag-plus"></i> Agregar Nuevo Producto</h4>
+                </div>
+                <div class="card-body">
+                  <form id="product-form" class="row g-3">
+                    <div class="col-md-6">
+                      <label class="form-label">Nombre del Producto</label>
+                      <input type="text" id="product-name" class="form-control" placeholder="Nombre del producto" required>
+                    </div>
+                    <div class="col-md-3">
+                      <label class="form-label">Precio Unitario</label>
+                      <input type="number" id="product-price" class="form-control" placeholder="0.00" step="0.01" required>
+                    </div>
+                    <div class="col-md-3">
+                      <label class="form-label">Stock Inicial</label>
+                      <input type="number" id="product-stock" class="form-control" placeholder="Cantidad" required>
+                    </div>
+                    <div class="col-md-3">
+                      <label class="form-label">Valor Total</label>
+                      <input type="text" id="product-total" class="form-control" readonly>
+                    </div>
+                    <div class="col-md-6">
+                      <label class="form-label">URL de Imagen</label>
+                      <input type="url" id="product-image" class="form-control" placeholder="https://ejemplo.com/imagen.jpg">
+                    </div>
+                    <div class="col-md-6">
+                      <label class="form-label">Categoría</label>
+                      <input type="text" id="product-category" class="form-control" placeholder="Ej: Bebidas">
+                    </div>
+                    <div class="col-12">
+                      <label class="form-label">Descripción</label>
+                      <textarea id="product-description" class="form-control" rows="3"></textarea>
+                    </div>
+                    <div class="col-12 text-end mt-2">
+                      <button type="submit" class="btn btn-success btn-custom">
+                        <i class="bi bi-plus"></i> Agregar Producto
+                      </button>
+                    </div>
+                  </form>
+                </div>
+              </div>
+            </div>
+
+            <!-- EDITAR PRODUCTOS -->
+            <div class="tab-pane fade" id="edit-product" role="tabpanel">
+              <div class="card">
+                <div class="card-header">
+                  <h4 class="mb-0"><i class="bi bi-pencil-square"></i> Editar Productos Registrados</h4>
+                </div>
+                <div class="card-body">
+                  <div class="table-responsive">
+                    <table class="table table-hover">
+                      <thead>
+                        <tr>
+                          <th>ID</th>
+                          <th>Nombre</th>
+                          <th>Precio</th>
+                          <th>Stock</th>
+                          <th>Valor Total</th>
+                          <th>Acciones</th>
+                        </tr>
+                      </thead>
+                      <tbody id="edit-products-body">
+                        <!-- Los productos para edición se cargarán aquí -->
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- USUARIOS -->
+            <div class="tab-pane fade" id="users" role="tabpanel">
+              <div class="admin-section">
+                <h4><i class="bi bi-people"></i> Gestión de Usuarios</h4>
+                <div class="row">
+                  <div class="col-md-6">
+                    <h5>Usuarios Activos</h5>
+                    <div class="list-group" id="users-list">
+                      <div class="list-group-item d-flex justify-content-between align-items-center">
+                        <div>
+                          <strong>Admin Principal</strong><br>
+                          <small class="text-muted">admin@sistema.com</small>
+                        </div>
+                        <span class="badge bg-success">Administrador</span>
+                      </div>
+                      <div class="list-group-item d-flex justify-content-between align-items-center">
+                        <div>
+                          <strong>Operador 1</strong><br>
+                          <small class="text-muted">operador1@sistema.com</small>
+                        </div>
+                        <span class="badge bg-primary">Operador</span>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="col-md-6">
+                    <h5>Agregar Usuario</h5>
+                    <form id="user-form">
+                      <div class="mb-3">
+                        <input type="text" class="form-control" placeholder="Nombre completo" required>
+                      </div>
+                      <div class="mb-3">
+                        <input type="email" class="form-control" placeholder="Email" required>
+                      </div>
+                      <div class="mb-3">
+                        <select class="form-select">
+                          <option value="">Rol de usuario</option>
+                          <option value="admin">Administrador</option>
+                          <option value="operator">Operador</option>
+                          <option value="viewer">Solo lectura</option>
+                        </select>
+                      </div>
+                      <button type="submit" class="btn btn-primary">Agregar Usuario</button>
+                    </form>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- RECETAS -->
+            <div class="tab-pane fade" id="admin-recipes" role="tabpanel">
+              <div class="admin-section">
+                <h4><i class="bi bi-book"></i> Recetas (Panel Admin)</h4>
+                <div class="row">
+                  <div class="col-md-8">
+                    <div class="table-responsive">
+                      <table class="table table-striped">
+                        <thead>
+                          <tr>
+                            <th>Producto</th>
+                            <th>Ingredientes</th>
+                            <th>Tiempo Prep.</th>
+                            <th>Acciones</th>
+                          </tr>
+                        </thead>
+                        <tbody id="admin-recipes-body">
+                          <!-- tabla secundaria opcional; el listado principal usa #recipes-body -->
+                        </tbody>
+                      </table>
+                    </div>
+
+                    <!-- ADMIN: Formulario de Receta insertado debajo de la previsualización -->
+                    <div class="card mt-3">
+                      <div class="card-header">
+                        <h5 class="mb-0"><i class="bi bi-journal-plus"></i> Crear / Editar Receta (Admin)</h5>
+                      </div>
+                      <div class="card-body">
+                        <form id="admin-recipe-form" class="row g-2">
+                          <div class="col-12">
+                            <label class="form-label">Vincular a producto existente</label>
+                            <select id="admin-recipe-product-select" class="form-select">
+                              <option value="">-- Seleccionar producto --</option>
+                            </select>
+                          </div>
+                          <div class="col-12">
+                            <label class="form-label">Nombre del producto (si no existe)</label>
+                            <input type="text" id="admin-recipe-product-name" class="form-control" placeholder="Nombre del producto">
+                          </div>
+                          <div class="col-6">
+                            <label class="form-label">Chef / Responsable</label>
+                            <input type="text" id="admin-recipe-chef" class="form-control" placeholder="Nombre del chef">
+                          </div>
+                          <div class="col-6">
+                            <label class="form-label">Tiempo de preparación (min)</label>
+                            <input type="number" id="admin-recipe-prep-time" class="form-control" min="0" placeholder="Minutos">
+                          </div>
+                          <div class="col-12">
+                            <label class="form-label">Ingredientes (MP + cantidad por unidad)</label>
+                            <div id="admin-recipe-ingredients-list" class="mb-2"></div>
+                            <div class="d-flex gap-2">
+                              <button id="add-recipe-ingredient-admin" type="button" class="btn btn-outline-secondary btn-sm">Agregar ingrediente</button>
+                              <button type="submit" class="btn btn-success btn-sm ms-auto">Guardar Receta</button>
+                            </div>
+                          </div>
+                        </form>
+                      </div>
+                    </div>
+                    <!-- /ADMIN formulario -->
+                  </div>
+                  <div class="col-md-4">
+                    <!-- Puedes dejar controles administrativos aquí (opcional) -->
+                    <h5>Acciones administrativas</h5>
+                    <p class="small text-muted">Usa el panel principal "Recetas" para crear/editar recetas. Aquí puedes mostrar auditoría o herramientas avanzadas.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- PRECIOS E IMPUESTOS -->
+            <div class="tab-pane fade" id="pricing" role="tabpanel">
+              <div class="admin-section">
+                <h4><i class="bi bi-calculator"></i> Configuración de Precios e Impuestos</h4>
+                <div class="row">
+                  <div class="col-md-6">
+                    <h5>Impuestos</h5>
+                    <form>
+                      <div class="mb-3">
+                        <label class="form-label">IVA (%)</label>
+                        <input type="number" class="form-control" value="12" step="0.01">
+                      </div>
+                      <div class="mb-3">
+                        <label class="form-label">Propina Sugerida (%)</label>
+                        <input type="number" class="form-control" value="10" step="0.01">
+                      </div>
+                      <div class="mb-3">
+                        <label class="form-label">Costo de Envío</label>
+                        <input type="number" class="form-control" value="2.50" step="0.01">
+                      </div>
+                      <button type="submit" class="btn btn-primary">Actualizar</button>
+                    </form>
+                  </div>
+                  <div class="col-md-6">
+                    <h5>Descuentos Activos</h5>
+                    <div class="list-group">
+                      <div class="list-group-item">
+                        <div class="d-flex w-100 justify-content-between">
+                          <h6 class="mb-1">Descuento por Volumen</h6>
+                          <small>Activo</small>
+                        </div>
+                        <p class="mb-1">15% desc. en pedidos > $50</p>
+                      </div>
+                      <div class="list-group-item">
+                        <div class="d-flex w-100 justify-content-between">
+                          <h6 class="mb-1">Cliente Fécuente</h6>
+                          <small>Activo</small>
+                        </div>
+                        <p class="mb-1">10% desc. después de 5 pedidos</p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- INVENTARIOS -->
+            <div class="tab-pane fade" id="inventory" role="tabpanel">
+              <div class="admin-section">
+                <h4><i class="bi bi-boxes"></i> Ajustes de Inventario</h4>
+                <div class="row">
+                  <div class="col-md-8">
+                    <h5>Movimientos Recientes</h5>
+                    <div class="table-responsive">
+                      <table class="table table-sm">
+                        <thead>
+                          <tr>
+                            <th>Fecha</th>
+                            <th>Producto</th>
+                            <th>Tipo</th>
+                            <th>Cantidad</th>
+                            <th>Stock Resultante</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          <tr>
+                            <td>2025-08-24 14:30</td>
+                            <td>Pizza Margherita</td>
+                            <td><span class="badge bg-danger">Venta</span></td>
+                            <td>-2</td>
+                            <td>13</td>
+                          </tr>
+                          <tr>
+                            <td>2025-08-24 12:15</td>
+                            <td>Gaseosa 500ml</td>
+                            <td><span class="badge bg-success">Restock</span></td>
+                            <td>+50</td>
+                            <td>53</td>
+                          </tr>
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                  <div class="col-md-4">
+                    <h5>Ajuste Manual</h5>
+                    <form>
+                      <div class="mb-3">
+                        <select class="form-select">
+                          <option>Seleccionar producto</option>
+                          <option>Pizza Margherita</option>
+                          <option>Hamburguesa Clásica</option>
+                        </select>
+                      </div>
+                      <div class="mb-3">
+                        <select class="form-select">
+                          <option>Tipo de ajuste</option>
+                          <option value="add">Agregar stock</option>
+                          <option value="remove">Reducir stock</option>
+                          <option value="set">Establecer cantidad</option>
+                        </select>
+                      </div>
+                      <div class="mb-3">
+                        <input type="number" class="form-control" placeholder="Cantidad">
+                      </div>
+                      <div class="mb-3">
+                        <textarea class="form-control" rows="2" placeholder="Motivo del ajuste"></textarea>
+                      </div>
+                      <button type="submit" class="btn btn-warning">Aplicar Ajuste</button>
+                    </form>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- SUGERENCIAS -->
+            <div class="tab-pane fade" id="suggestions" role="tabpanel">
+              <div class="admin-section">
+                <h4><i class="bi bi-lightbulb"></i> Sugerencias del Sistema</h4>
+
+                <div class="suggestion-card">
+                  <h5><i class="bi bi-exclamation-triangle text-warning"></i> Alertas de Stock</h5>
+                  <ul>
+                    <li><strong>Gaseosa 500ml:</strong> Stock crítico (3 unidades restantes)</li>
+                    <li><strong>Pollo Broaster:</strong> Stock bajo (8 unidades restantes)</li>
+                  </ul>
+                  <button class="btn btn-warning btn-sm">Generar Orden de Compra</button>
+                </div>
+
+                <div class="suggestion-card">
+                  <h5><i class="bi bi-graph-up text-success"></i> Análisis de Ventas</h5>
+                  <ul>
+                    <li>Pizza Margherita es el producto más vendido (40% de pedidos)</li>
+                    <li>Horario pico: 18:00 - 21:00</li>
+                    <li>Zona con más pedidos: Norte de Quito</li>
+                  </ul>
+                  <button class="btn btn-info btn-sm">Ver Reporte Completo</button>
+                </div>
+
+                <div class="suggestion-card">
+                  <h5><i class="bi bi-star text-primary"></i> Optimizaciones Recomendadas</h5>
+                  <ul>
+                    <li><strong>Combo Sugerido:</strong> Pizza + Gaseosa (aumento potencial del 25% en ventas)</li>
+                    <li><strong>Horario Extendido:</strong> Considerar delivery hasta las 23:00</li>
+                    <li><strong>Promoción Semanal:</strong> Descuentos en días de baja demanda (Lunes-Martes)</li>
+                  </ul>
+                  <button class="btn btn-success btn-sm">Implementar Sugerencias</button>
+                </div>
+
+                <div class="suggestion-card">
+                  <h5><i class="bi bi-people text-info"></i> Gestión de Personal</h5>
+                  <ul>
+                    <li>Se necesitan 2 repartidores adicionales en horario pico</li>
+                    <li>Tiempo promedio de entrega: 35 minutos (objetivo: 30 min)</li>
+                    <li>Satisfacción del cliente: 4.2/5 estrellas</li>
+                  </ul>
+                  <button class="btn btn-primary btn-sm">Planificar Horarios</button>
+                </div>
+
+                <div class="suggestion-card">
+                  <h5><i class="bi bi-shield-check text-secondary"></i> Mantenimiento del Sistema</h5>
+                  <ul>
+                    <li>Realizar backup de base de datos (último: hace 3 días)</li>
+                    <li>Actualizar precios según inflación (última actualización: hace 1 mes)</li>
+                    <li>Revisar políticas de devolución y garantías</li>
+                  </ul>
+                  <button class="btn btn-secondary btn-sm">Programar Mantenimiento</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- CONTABILIDAD -->
+            <div class="tab-pane fade" id="accounting" role="tabpanel">
+              <div class="admin-section">
+                <h4><i class="bi bi-file-earmark-text"></i> Registro de Cuadres</h4>
+                <form id="reconciliation-form" class="row g-3">
+                  <div class="col-md-6">
+                    <label class="form-label">Fecha</label>
+                    <input type="date" id="recon-date" class="form-control" required>
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label">Efectivo</label>
+                    <input type="number" id="recon-cash" class="form-control" step="0.01" required>
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label">Tarjeta</label>
+                    <input type="number" id="recon-card" class="form-control" step="0.01" required>
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label">Otros Ingresos</label>
+                    <input type="number" id="recon-other" class="form-control" step="0.01">
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label">Costo de Materia Prima</label>
+                    <input type="number" id="recon-raw-cost" class="form-control" step="0.01">
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label">Otros Gastos</label>
+                    <input type="number" id="recon-expenses" class="form-control" step="0.01">
+                  </div>
+                  <div class="col-12">
+                    <label class="form-label">Notas</label>
+                    <textarea id="recon-notes" class="form-control" rows="2"></textarea>
+                  </div>
+                  <div class="col-12 text-end">
+                    <button type="submit" class="btn btn-primary">
+                      <i class="bi bi-check-circle"></i> Registrar Cuadre
+                    </button>
+                  </div>
+                </form>
+
+                <div class="mt-4">
+                  <h5>Registros de Cuadre</h5>
+                  <div class="table-responsive">
+                    <table class="table table-striped">
+                      <thead>
+                        <tr>
+                          <th>Fecha</th>
+                          <th>Efectivo</th>
+                          <th>Tarjeta</th>
+                          <th>Otros Ingresos</th>
+                          <th>Costo Materia Prima</th>
+                          <th>Otros Gastos</th>
+                          <th>Notas</th>
+                          <th>Registrado Por</th>
+                        </tr>
+                      </thead>
+                      <tbody id="reconciliations-body">
+                        <!-- Aquí se insertan los registros de cuadres -->
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bootstrap JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+/* Consolidated frontend script: carga recetas, materias primas, inventarios y contabilidad.
+   - Asegura que product-total en agregar producto se calcule automaticamente.
+   - Mantiene cálculo automático de total en Nuevo Pedido.
+*/
+const API_BASE = '/api/inventory/api/';
+const API = {
+  products: API_BASE + 'products/',
+  orders: API_BASE + 'orders/',
+  recipes: API_BASE + 'recipes/',
+  inventoryMovements: API_BASE + 'inventory-movements/',
+  rawMaterials: API_BASE + 'raw-materials/',
+  reconciliations: API_BASE + 'reconciliations/',
+  reports: API_BASE + 'reports/summary/'
+};
+
+let products = [], orders = [];
+
+/* helper */
+async function apiRequest(url, opts = {}) {
+  const method = (opts.method || 'GET').toUpperCase();
+  const headers = opts.headers || { 'Content-Type': 'application/json' };
+  const fetchOpts = { method, headers };
+  if (opts.body !== undefined) fetchOpts.body = JSON.stringify(opts.body);
+  const res = await fetch(url, fetchOpts);
+  const text = await res.text();
+  const ct = res.headers.get('content-type') || '';
+  let json = null;
+  if (ct.includes('application/json') && text) {
+    try { json = JSON.parse(text); } catch (_) { json = null; }
+  }
+  if (!res.ok) {
+    const err = json || text || res.statusText;
+    const e = new Error(typeof err === 'string' ? err : JSON.stringify(err));
+    e.detail = err;
+    throw e;
+  }
+  return json;
+}
+
+/* LOADERS */
+async function loadProducts(){ try{ const data = await apiRequest(API.products); products = Array.isArray(data)?data:[]; renderProducts(); populateEditProducts(); populateProductSelects(); }catch(e){ console.error('loadProducts',e); } }
+async function loadOrders(){
+  try{
+    const data = await apiRequest(API.orders);
+    console.debug('DEBUG: /api/orders response:', data); // <-- ayuda a depurar
+    // normalize possible shapes: { results: [...] } or array directly
+    if (Array.isArray(data)) {
+      orders = data;
+    } else if (data && Array.isArray(data.results)) {
+      orders = data.results;
+    } else if (data && Array.isArray(data.data)) {
+      orders = data.data;
+    } else {
+      // fallback: try to extract any array inside the object
+      const anyArray = Object.values(data || {}).find(v => Array.isArray(v));
+      orders = anyArray || [];
+    }
+    renderOrders();
+    updateStats(orders); // <-- asegurarse de actualizar estadísticas
+  }catch(e){
+    console.error('loadOrders', e);
+    // show placeholder row with error info
+    const tbody = document.getElementById('orders-body');
+    if(tbody) tbody.innerHTML = `<tr><td colspan="9" class="text-danger">Error cargando pedidos: ${e.detail || e.message || e}</td></tr>`;
+  }
+}
+async function loadRecipes(){
+  try{
+    // obtener respuesta cruda para debug
+    const res = await fetch(API.recipes);
+    const status = res.status;
+    const text = await res.text();
+    console.debug('DEBUG: /api/recipes status:', status, 'body:', text);
+
+    let data = null;
+    try { data = text ? JSON.parse(text) : null; } catch(e){ data = text; }
+
+    // Normalizar shapes: array o { results: [...] } o { data: [...] }
+    if (Array.isArray(data)) {
+      // fine
+    } else if (data && Array.isArray(data.results)) {
+      data = data.results;
+    } else if (data && Array.isArray(data.data)) {
+      data = data.data;
+    } else if (data && typeof data === 'object') {
+      // intentar extraer primer array dentro del objeto
+      const arr = Object.values(data).find(v => Array.isArray(v));
+      data = arr || [];
+    } else {
+      data = [];
+    }
+
+    const mainTbody = document.getElementById('recipes-body');
+    const adminTbody = document.getElementById('admin-recipes-body');
+    if (mainTbody) mainTbody.innerHTML = '';
+    if (adminTbody) adminTbody.innerHTML = '';
+
+    if (!Array.isArray(data) || data.length === 0) {
+      const emptyRow = `<tr><td colspan="4" class="text-center text-muted">No hay recetas.</td></tr>`;
+      if (mainTbody) mainTbody.innerHTML = emptyRow;
+      if (adminTbody) adminTbody.innerHTML = emptyRow;
+      return;
+    }
+
+    function esc(s){ return String(s === null || s === undefined ? '' : s)
+                         .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+                         .replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
+
+    data.forEach(r => {
+      const ingredients = Array.isArray(r.ingredients) ? r.ingredients : [];
+      const ingHtml = ingredients.map(i => {
+        const name = esc(i.raw_name || i.name || i.raw_material_id || '');
+        const qty = Number(i.quantity || 0);
+        const unit = esc(i.unit || '');
+        return `${name}${qty ? ` — ${qty} ${unit}` : ''}`;
+      }).join('<br>');
+
+      const productName = esc(r.product_name || r.product || '');
+      const chef = esc(r.chef_name || '');
+      const prep = r.prep_time || '';
+
+      if (mainTbody) {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${productName}</td>
+          <td>${ingHtml}</td>
+          <td>${chef}${prep ? ' — ' + esc(prep) + ' min' : ''}</td>
+          <td><button class="btn btn-sm btn-outline-primary" onclick="editRecipeClient(${r.id || 'null'})">Editar</button></td>
+        `;
+        mainTbody.appendChild(tr);
+      }
+
+      if (adminTbody) {
+        const trA = document.createElement('tr');
+        trA.innerHTML = `
+          <td>${productName}</td>
+          <td>${ingHtml}</td>
+          <td>${esc(prep)} min</td>
+          <td>
+            <button class="btn btn-sm btn-outline-primary me-2" onclick="editRecipeClient(${r.id || 'null'})">Editar</button>
+            <button class="btn btn-sm btn-outline-danger" onclick="deleteRecipeClient(${r.id || 'null'})">Eliminar</button>
+          </td>
+        `;
+        adminTbody.appendChild(trA);
+      }
+    });
+  }catch(e){
+    console.error('loadRecipes', e);
+    const mainTbody = document.getElementById('recipes-body');
+    const adminTbody = document.getElementById('admin-recipes-body');
+    const errRow = `<tr><td colspan="4" class="text-danger">Error cargando recetas</td></tr>`;
+    if (mainTbody) mainTbody.innerHTML = errRow;
+    if (adminTbody) adminTbody.innerHTML = errRow;
+  }
+}
+
+/* small client helpers for admin actions */
+function editRecipeClient(id){
+  if (!id) return alert('ID de receta no disponible');
+  // focus admin recipe form and populate minimal data (you can expand to fetch details)
+  alert('Editar receta #' + id + ' — abrir formulario de edición (implementar).');
+}
+
+async function deleteRecipeClient(id){
+  if (!id) return alert('ID de receta no disponible');
+  if (!confirm('Eliminar receta #' + id + '?')) return;
+  try{
+    await apiRequest(API.recipes + id + '/', { method: 'DELETE' });
+    await loadRecipes();
+    alert('Receta eliminada');
+  }catch(err){
+    console.error('deleteRecipeClient', err);
+    alert('Error eliminando receta: ' + (err.detail || err.message || err));
+  }
+}
+/* RENDERERS (products/orders already implemented earlier in your file) */
+function renderProducts(){ const tbody = document.getElementById('products-body'); if(!tbody) return; tbody.innerHTML=''; if(!products.length){ tbody.innerHTML=`<tr><td colspan="6" class="text-center text-muted">No hay productos registrados.</td></tr>`; return; } products.forEach(p=>{ const tr=document.createElement('tr'); tr.innerHTML=`<td><img src="${p.image||'https://via.placeholder.com/100'}" class="product-preview"></td><td>${p.name}</td><td>$${parseFloat(p.unit_price||0).toFixed(2)}</td><td>${p.stock}</td><td>${p.category||''}</td><td><button class="btn btn-sm btn-outline-warning" onclick="editProduct(${p.id})">Editar</button> <button class="btn btn-sm btn-outline-danger" onclick="deleteProduct(${p.id})">Eliminar</button></td>`; tbody.appendChild(tr); }); }
+// Renderizar pedidos
+    function renderOrders(list = orders) {
+        const ordersBody = document.getElementById('orders-body');
+        if (!ordersBody) return;
+        ordersBody.innerHTML = '';
+
+        if (!list || list.length === 0) {
+            ordersBody.innerHTML = `<tr><td colspan="8" class="text-center text-muted">No hay pedidos registrados.</td></tr>`;
+            updateStats(list || []);
+            return;
+        }
+
+        list.forEach(order => {
+            const status = (order.status || '').toString().trim().toLowerCase();
+            let statusClass = '', statusText = '';
+            switch(status) {
+                case 'pending': statusClass='status-pending'; statusText='Pendiente'; break;
+                case 'preparing': statusClass='status-preparing'; statusText='En preparación'; break;
+                case 'delivered': statusClass='status-delivered'; statusText='En entrega'; break;
+                case 'delivered': statusClass='status-delivered'; statusText='Entregado'; break;
+                case 'cancelled': statusClass='status-cancelled'; statusText='Cancelado'; break;
+                default: statusClass=''; statusText=order.status || '';
+            }
+
+            // Normalizar items: aceptar product_name, product o product_id
+            const itemsArray = Array.isArray(order.items) ? order.items : [];
+            const itemsHtml = itemsArray.map(item => {
+                const name = item.product_name || item.product || item.product_id || 'N/A';
+                const qty = item.quantity ?? item.qty ?? 0;
+                return `${qty}x ${name}`;
+            }).join('<br>');
+
+            const row = document.createElement('tr');
+            row.className = statusClass;
+            row.innerHTML = `
+                <td>${order.id}</td>
+                <td>${order.customer_name || ''}<br><small class="text-muted">${order.phone || ''}</small></td>
+                <td>${order.address || ''}</td>
+                <td>${itemsHtml || 'Sin items'}</td>
+                <td>$${parseFloat(order.total || 0).toFixed(2)}</td>
+                <td><span class="stock-badge">${statusText}</span></td>
+                <td>--</td>
+                <td>
+                    <button class="btn btn-sm btn-outline-primary" onclick="changeOrderStatus(${order.id}, 'preparing')"><i class="bi bi-play-circle"></i> Preparar</button>
+                    <button class="btn btn-sm btn-outline-info" onclick="changeOrderStatus(${order.id}, 'delivered')"><i class="bi bi-check-circle"></i> Entregado</button>
+                    <button class="btn class="btn btn-sm btn-outline-danger" onclick="changeOrderStatus(${order.id}, 'cancelled')"><i class="bi bi-x-circle"></i> Cancelar</button>
+                </td>
+            `;
+            ordersBody.appendChild(row);
+        });
+
+        updateStats(list);
+    }
+
+    // Actualizar estadísticas
+    async function updateStats() {
+    try {
+        const res = await fetch('/api/inventory/api/orders/stats/');
+        const data = await res.json();
+
+        document.getElementById('total-orders').textContent = data.total_orders;
+        document.getElementById('pending-orders').textContent = data.pending_orders;
+        document.getElementById('delivered-orders').textContent = data.delivered_orders;
+        document.getElementById('total-revenue').textContent = '$' + data.total_revenue.toFixed(2);
+
+        const infoElement = document.getElementById('business-day-info') || createBusinessDayInfoElement();
+
+        if (!data.start_period || !data.end_period) {
+            infoElement.innerHTML = '<span class="text-warning">⏰ Esperando primer pedido del día</span>';
+        } else {
+            const startStr = new Date(data.start_period).toLocaleTimeString('es-ES', { hour:'2-digit', minute:'2-digit' });
+            const endStr = new Date(data.end_period).toLocaleTimeString('es-ES', { hour:'2-digit', minute:'2-digit' });
+            infoElement.innerHTML = `
+                <span class="text-success">🟢 Jornada activa: ${startStr} - ${endStr}</span>
+                <br><small>${data.orders_in_period} pedidos en este período</small>
+            `;
+        }
+    } catch(err) {
+        console.error("Error actualizando estadísticas:", err);
+    }
+}
+
+function createBusinessDayInfoElement() {
+    const infoDiv = document.createElement('div');
+    infoDiv.id = 'business-day-info';
+    infoDiv.className = 'mt-2 p-2 bg-light rounded';
+    document.querySelector('.stats-card:last-child').parentElement.appendChild(infoDiv);
+    return infoDiv;
+}
+
+// Llamar al cargar la página
+document.addEventListener('DOMContentLoaded', () => {
+    updateStats();
+    // Opcional: actualizar cada minuto
+    setInterval(updateStats, 60000);
+});
+
+
+function createBusinessDayInfoElement() {
+    const infoDiv = document.createElement('div');
+    infoDiv.id = 'business-day-info';
+    infoDiv.className = 'mt-2 p-2 bg-light rounded';
+    document.querySelector('.stats-card:last-child').parentElement.appendChild(infoDiv);
+    return infoDiv;
+}
+
+/* Edit products table population */
+function populateEditProducts(){ const tbody = document.getElementById('edit-products-body'); if(!tbody) return; tbody.innerHTML=''; if(!products.length){ tbody.innerHTML=`<tr><td colspan="6" class="text-center text-muted">No hay productos registrados.</td></tr>`; return; } products.forEach(p=>{ const tr=document.createElement('tr'); tr.innerHTML=`<td>${p.id}</td><td>${p.name}</td><td>$${parseFloat(p.unit_price||0).toFixed(2)}</td><td>${p.stock}</td><td>$${(parseFloat(p.unit_price||0)*(p.stock||0)).toFixed(2)}</td><td><button class="btn btn-sm btn-outline-warning" onclick="editProduct(${p.id})">Editar</button> <button class="btn btn-sm btn-outline-danger" onclick="deleteProduct(${p.id})">Eliminar</button></td>`; tbody.appendChild(tr); }); }
+
+/* Order items dynamic (already present) */
+function productOptionsHTML(){ return products.map(p=>`<option value="${p.id}" data-price="${p.unit_price}" data-stock="${p.stock}">${p.name} - $${parseFloat(p.unit_price||0).toFixed(2)} (Stock: ${p.stock})</option>`).join(''); }
+
+function populateProductSelects(){ 
+  // Selectores de órdenes
+  document.querySelectorAll('.order-item-product').forEach(sel=>{ 
+    const cur=sel.value; 
+    sel.innerHTML=`<option value="">Seleccionar producto</option>`+productOptionsHTML(); 
+    if(cur) sel.value=cur; 
+  });
+  
+  // Selector de recetas en panel admin (NUEVO - DENTRO de la función)
+  const adminRecipeSelect = document.getElementById('admin-recipe-product-select');
+  if(adminRecipeSelect) {
+    const cur = adminRecipeSelect.value;
+    adminRecipeSelect.innerHTML = `<option value="">-- Seleccionar producto --</option>` + productOptionsHTML();
+    if(cur) adminRecipeSelect.value = cur;
+  }
+  
+  // Selector de recetas regular (NUEVO - DENTRO de la función)
+  const recipeSelect = document.getElementById('recipe-product-select');
+  if(recipeSelect) {
+    const cur = recipeSelect.value;
+    recipeSelect.innerHTML = `<option value="">-- Seleccionar producto --</option>` + productOptionsHTML();
+    if(cur) recipeSelect.value = cur;
+  }
+}
+/* Create order item element (existing logic) */
+function createOrderItemElement(){ const wrapper=document.createElement('div'); wrapper.className='mb-2 order-item-row'; wrapper.innerHTML=`<div class="d-flex gap-2 align-items-center"><select class="form-select order-item-product" style="flex:1"><option value="">Seleccionar producto</option>${productOptionsHTML()}</select><input type="number" class="form-control order-item-qty" value="1" min="1" style="width:100px"><input type="text" class="form-control order-item-subtotal" readonly value="0.00" style="width:120px"><button type="button" class="btn btn-danger btn-sm order-item-remove"><i class="bi bi-trash"></i></button></div>`; const sel=wrapper.querySelector('.order-item-product'); const qty=wrapper.querySelector('.order-item-qty'); const subtotal=wrapper.querySelector('.order-item-subtotal'); const remove=wrapper.querySelector('.order-item-remove'); function recalc(){ const price=parseFloat(sel.selectedOptions[0]?.dataset?.price||0); const q=Math.max(0, parseInt(qty.value||0)); subtotal.value=(price*q).toFixed(2); updateOrderTotal(); } function validateStock(){ const stock=parseInt(sel.selectedOptions[0]?.dataset?.stock||0); const q=parseInt(qty.value||0); if(stock && q>stock){ qty.setCustomValidity(`Stock insuficiente. Disponible: ${stock}`); qty.reportValidity(); return false; } qty.setCustomValidity(''); return true; } sel.addEventListener('change', ()=>{ recalc(); validateStock(); }); qty.addEventListener('input', ()=>{ recalc(); validateStock(); }); remove.addEventListener('click', ()=>{ wrapper.remove(); updateOrderTotal(); }); setTimeout(recalc,0); return wrapper; }
+function addOrderItem(){ const list=document.getElementById('order-items-list'); if(!list) return; const el=createOrderItemElement(); list.appendChild(el); updateOrderTotal(); }
+function updateOrderTotal(){ const items=document.querySelectorAll('#order-items-list .order-item-row'); let total=0; items.forEach(it=>{ total += parseFloat(it.querySelector('.order-item-subtotal').value||0); }); const totalEl=document.getElementById('order-total'); if(totalEl) totalEl.value = total.toFixed(2); }
+
+/* Create product (scoped) and product total calc */
+async function addNewProductFromForm(form){ if(!form) return; const name=(form.querySelector('#product-name')||{}).value?.trim(); const unit_price=parseFloat((form.querySelector('#product-price')||{}).value||0); const stock=parseInt((form.querySelector('#product-stock')||{}).value||0); if(!name){ alert('Nombre requerido'); return; } try{ await apiRequest(API.products, { method:'POST', body:{ name, unit_price, stock, image: form.querySelector('#product-image')?.value || null, category: form.querySelector('#product-category')?.value||null, description: form.querySelector('#product-description')?.value||null } }); await loadProducts(); await loadInventoryMovements(); await loadRawMaterials(); alert('Producto agregado'); form.reset(); }catch(e){ console.error('addNewProductFromForm', e); alert('Error al agregar producto'); } }
+function computeProductTotal() { const priceEl = document.getElementById('product-price'); const stockEl = document.getElementById('product-stock'); const totalEl = document.getElementById('product-total'); if (!priceEl || !stockEl || !totalEl) return; const p = parseFloat(priceEl.value || 0); const s = parseInt(stockEl.value || 0); totalEl.value = (p * s).toFixed(2); }
+document.getElementById('product-price').addEventListener('input', computeProductTotal);
+document.getElementById('product-stock').addEventListener('input', computeProductTotal);
+
+// Inicializar al cargar
+computeProductTotal();
+
+function addRecipeIngredient(containerId) {
+  try {
+    const container = document.getElementById(containerId);
+    if (!container) {
+      console.warn('addRecipeIngredient: contenedor no encontrado:', containerId);
+      return;
+    }
+    const ingredientDiv = document.createElement('div');
+    ingredientDiv.className = 'recipe-ingredient row g-2 mb-2 align-items-center';
+    ingredientDiv.innerHTML = `
+      <div class="col-md-5">
+        <input type="text" class="form-control ingredient-name" placeholder="Nombre del ingrediente" required>
+      </div>
+      <div class="col-md-3">
+        <input type="number" class="form-control ingredient-quantity" placeholder="Cantidad" step="0.001" min="0" required>
+      </div>
+      <div class="col-md-2">
+        <select class="form-select ingredient-unit">
+          <option value="g">g</option>
+          <option value="kg">kg</option>
+          <option value="ml">ml</option>
+          <option value="L">L</option>
+          <option value="unidades">unidades</option>
+          <option value="cucharadas">cucharadas</option>
+        </select>
+      </div>
+      <div class="col-md-2">
+        <button type="button" class="btn btn-danger btn-sm remove-ingredient w-100">× Eliminar</button>
+      </div>
+    `;
+    container.appendChild(ingredientDiv);
+
+    // focus en el primer campo para feedback visual
+    const firstInput = ingredientDiv.querySelector('.ingredient-name');
+    if (firstInput) firstInput.focus();
+
+    // attach remove handler (safe if delegated too)
+    const removeBtn = ingredientDiv.querySelector('.remove-ingredient');
+    if (removeBtn) {
+      removeBtn.addEventListener('click', (ev) => {
+        ev.preventDefault();
+        ingredientDiv.remove();
+      });
+    }
+
+    console.debug('addRecipeIngredient: fila agregada en', containerId);
+  } catch (err) {
+    console.error('addRecipeIngredient error:', err);
+  }
+}
+
+document.addEventListener('DOMContentLoaded', async () => {
+  try {
+    console.debug('Iniciando carga completa...');
+    
+    // 1. PRIMERO: Cargar todos los datos necesarios
+    await loadProducts();         // ← Esta función carga productos y los muestra
+    await loadRawMaterials();
+    await loadRecipes();
+    await loadOrders();
+    await loadInventoryMovements();
+    await loadReconciliations();
+    
+    console.debug('Datos cargados, configurando UI...');
+    
+    // 2. Configurar handlers de ingredientes
+    const addMainIng = document.getElementById('add-recipe-ingredient');
+    const addAdminIng = document.getElementById('add-recipe-ingredient-admin');
+
+    if (addMainIng) {
+      addMainIng.addEventListener('click', (e) => {
+        e.preventDefault();
+        addRecipeIngredient('recipe-ingredients-list');
+      });
+    }
+
+    if (addAdminIng) {
+      addAdminIng.addEventListener('click', (e) => {
+        e.preventDefault();
+        addRecipeIngredient('admin-recipe-ingredients-list');
+      });
+    }
+
+    // 3. Delegación para botones de eliminar (dinámicos)
+    document.body.addEventListener('click', (e) => {
+      if (e.target.classList.contains('remove-ingredient')) {
+        const row = e.target.closest('.recipe-ingredient');
+        if (row) row.remove();
+      }
+    });
+
+    // 4. Filas iniciales de ingredientes
+    const mainList = document.getElementById('recipe-ingredients-list');
+    const adminList = document.getElementById('admin-recipe-ingredients-list');
+    
+    if (mainList && mainList.children.length === 0) {
+      addRecipeIngredient('recipe-ingredients-list');
+    }
+    if (adminList && adminList.children.length === 0) {
+      addRecipeIngredient('admin-recipe-ingredients-list');
+    }
+
+    // 5. Configurar otros handlers existentes (IMPORTANTE)
+    bindFormHandlers(); // ← Esta función YA EXISTE en tu código y configura otros formularios
+
+    console.debug('Carga y configuración completada');
+
+  } catch (err) {
+    console.error('Error en inicialización:', err);
+  }
+});
+// AGREGA ESTA FUNCIÓN SEPARADA (no modifiques las existentes)
+function setupIngredientHandlers() {
+  try {
+    console.debug('Configurando handlers de ingredientes...');
+    
+    // 1. Binding directo a los botones
+    const addMainBtn = document.getElementById('add-recipe-ingredient');
+    const addAdminBtn = document.getElementById('add-recipe-ingredient-admin');
+    
+    if (addMainBtn) {
+      addMainBtn.addEventListener('click', function(e) {
+        e.preventDefault();
+        console.debug('Click en agregar ingrediente principal');
+        addRecipeIngredient('recipe-ingredients-list');
+      });
+    }
+    
+    if (addAdminBtn) {
+      addAdminBtn.addEventListener('click', function(e) {
+        e.preventDefault();
+        console.debug('Click en agregar ingrediente admin');
+        addRecipeIngredient('admin-recipe-ingredients-list');
+      });
+    }
+    
+    // 2. Delegación para botones de eliminar (dinámicos)
+    document.addEventListener('click', function(e) {
+      if (e.target.classList.contains('remove-ingredient')) {
+        const row = e.target.closest('.recipe-ingredient');
+        if (row) {
+          row.remove();
+          console.debug('Ingrediente eliminado');
+        }
+      }
+    });
+    
+    // 3. Agregar primera fila si no existe
+    setTimeout(() => {
+      const mainContainer = document.getElementById('recipe-ingredients-list');
+      const adminContainer = document.getElementById('admin-recipe-ingredients-list');
+      
+      if (mainContainer && mainContainer.children.length === 0) {
+        addRecipeIngredient('recipe-ingredients-list');
+      }
+      if (adminContainer && adminContainer.children.length === 0) {
+        addRecipeIngredient('admin-recipe-ingredients-list');
+      }
+    }, 100);
+    
+    console.debug('Handlers de ingredientes configurados');
+    
+  } catch (error) {
+    console.error('Error en setupIngredientHandlers:', error);
+  }
+}
+
+// AGREGA ESTA LINEA al final de tu existing DOMContentLoaded
+document.addEventListener('DOMContentLoaded', function() {
+
+  
+  // AGREGA ESTA LINEA AL FINAL
+  setTimeout(setupIngredientHandlers, 500); // Espera a que todo cargue
+})
+
+// LA FUNCIÓN addRecipeIngredient MANTENERLA IGUAL
+function addRecipeIngredient(containerId) {
+  try {
+    const container = document.getElementById(containerId);
+    if (!container) {
+      console.warn('Contenedor no encontrado:', containerId);
+      return;
+    }
+    
+    const ingredientDiv = document.createElement('div');
+    ingredientDiv.className = 'recipe-ingredient row g-2 mb-2 align-items-center';
+    ingredientDiv.innerHTML = `
+      <div class="col-md-5">
+        <input type="text" class="form-control ingredient-name" placeholder="Nombre del ingrediente" required>
+      </div>
+      <div class="col-md-3">
+        <input type="number" class="form-control ingredient-quantity" placeholder="Cantidad" step="0.001" min="0" required>
+      </div>
+      <div class="col-md-2">
+        <select class="form-select ingredient-unit">
+          <option value="g">g</option>
+          <option value="kg">kg</option>
+          <option value="ml">ml</option>
+          <option value="L">L</option>
+          <option value="unidades">unidades</option>
+          <option value="cucharadas">cucharadas</option>
+        </select>
+      </div>
+      <div class="col-md-2">
+        <button type="button" class="btn btn-danger btn-sm remove-ingredient w-100">× Eliminar</button>
+      </div>
+    `;
+    
+    container.appendChild(ingredientDiv);
+    
+    // Focus al primer campo
+    const firstInput = ingredientDiv.querySelector('.ingredient-name');
+    if (firstInput) firstInput.focus();
+    
+    console.debug('Ingrediente agregado a:', containerId);
+    
+  } catch (error) {
+    console.error('Error agregando ingrediente:', error);
+  }
+};
+// FUNCIÓN INDEPENDIENTE para el botón de añadir artículo en pedidos
+function setupOrderItemHandlers() {
+  try {
+    console.debug('Configurando handlers de items de pedido...');
+    
+    // 1. Binding directo al botón de añadir artículo
+    const addOrderItemBtn = document.getElementById('add-order-item');
+    
+    if (addOrderItemBtn) {
+      // Remover event listeners existentes para evitar duplicados
+      addOrderItemBtn.replaceWith(addOrderItemBtn.cloneNode(true));
+      const freshBtn = document.getElementById('add-order-item');
+      
+      freshBtn.addEventListener('click', function(e) {
+        e.preventDefault();
+        console.debug('Click en añadir artículo a pedido');
+        addOrderItem();
+      });
+      
+      console.debug('Botón add-order-item configurado');
+    } else {
+      console.warn('Botón add-order-item no encontrado');
+    }
+    
+    // 2. Delegación para botones de eliminar items (dinámicos)
+    document.addEventListener('click', function(e) {
+      if (e.target.classList.contains('order-item-remove')) {
+        const itemRow = e.target.closest('.order-item-row');
+        if (itemRow) {
+          itemRow.remove();
+          updateOrderTotal(); // Actualizar total al eliminar
+          console.debug('Item de pedido eliminado');
+        }
+      }
+    });
+    
+    console.debug('Handlers de items de pedido configurados');
+    
+  } catch (error) {
+    console.error('Error en setupOrderItemHandlers:', error);
+  }
+}
+
+// AGREGA ESTA LINEA al final de tu existing DOMContentLoaded
+document.addEventListener('DOMContentLoaded', function() {
+  // ... tu código existente NO LO TOQUES ...
+  
+  // AGREGA ESTA LINEA AL FINAL (después de todo)
+  setTimeout(function() {
+    setupOrderItemHandlers();
+    setupIngredientHandlers(); // Si también necesitas esta
+  }, 800); // Espera un poco más para asegurar
+});
+
+// FUNCIÓN addOrderItem (si no existe, agrégala)
+function addOrderItem() {
+  try {
+    const orderItemsList = document.getElementById('order-items-list');
+    if (!orderItemsList) {
+      console.warn('Contenedor order-items-list no encontrado');
+      return;
+    }
+    
+    // Crear nuevo item
+    const newItem = createOrderItemElement();
+    orderItemsList.appendChild(newItem);
+    
+    // Forzar actualización de selects de productos
+    setTimeout(() => {
+      populateProductSelects();
+      updateOrderTotal();
+    }, 100);
+    
+    console.debug('Nuevo item de pedido añadido');
+    
+  } catch (error) {
+    console.error('Error añadiendo item de pedido:', error);
+  }
+};
+
+// Minimal loader y helpers para materias primas (evita ReferenceError)
+let rawMaterials = [];
+
+async function loadRawMaterials() {
+  try {
+    if (typeof apiRequest === 'function' && API && API.rawMaterials) {
+      const data = await apiRequest(API.rawMaterials);
+      if (Array.isArray(data)) rawMaterials = data;
+      else if (data && Array.isArray(data.results)) rawMaterials = data.results;
+      else if (data && Array.isArray(data.data)) rawMaterials = data.data;
+      else {
+        const anyArray = Object.values(data || {}).find(v => Array.isArray(v));
+        rawMaterials = anyArray || [];
+      }
+    } else {
+      rawMaterials = []; // fallback offline / mock
+    }
+    populateRawMaterialSelects();
+    renderRawMaterials();
+    console.debug('loadRawMaterials: cargadas', rawMaterials.length);
+  } catch (err) {
+    console.error('loadRawMaterials error:', err);
+    rawMaterials = [];
+    renderRawMaterials();
+  }
+}
+
+function populateRawMaterialSelects() {
+  try {
+    const html = rawMaterials.map(r => `<option value="${r.id}">${(r.name || r.raw_name || '')}</option>`).join('');
+    document.querySelectorAll('.raw-material-select, #recipe-product-select, #admin-recipe-product-select').forEach(sel => {
+      if (!sel) return;
+      const cur = sel.value;
+      sel.innerHTML = `<option value="">-- Seleccionar --</option>` + html;
+      if (cur) sel.value = cur;
+    });
+  } catch (e) {
+    console.debug('populateRawMaterialSelects noop', e);
+  }
+}
+
+function renderRawMaterials() {
+  try {
+    const tbody = document.getElementById('raw-materials-body');
+    if (!tbody) return;
+    if (!rawMaterials.length) {
+      tbody.innerHTML = '<tr><td colspan="3" class="text-center text-muted">No hay materias primas</td></tr>';
+      return;
+    }
+    tbody.innerHTML = rawMaterials.map(r => `<tr><td>${r.id||''}</td><td>${(r.name||r.raw_name||'')}</td><td>${r.unit||''}</td></tr>`).join('');
+  } catch (e) {
+    console.error('renderRawMaterials error', e);
+  }
+}
+async function changeOrderStatus(orderId, newStatus) {
+  const urls = [
+    API.orders + orderId + '/',        // Ruta estándar PATCH/PUT
+    API.orders + orderId + '/status/'  // Ruta alternativa POST
+  ];
+
+  const methods = ['PATCH', 'PUT', 'POST']; // Métodos posibles
+  let success = false;
+  let lastError = null;
+
+  for (const url of urls) {
+    for (const method of methods) {
+      try {
+        console.debug(`Intentando ${method} ${url} con status=${newStatus}`);
+        await apiRequest(url, { method, body: { status: newStatus } });
+        success = true;
+        break;
+      } catch (err) {
+        lastError = err;
+        // Ignorar errores 404/405 y probar la siguiente combinación
+        if (err.message && !err.message.includes('404') && !err.message.includes('405')) {
+          console.error('Error inesperado:', err);
+        }
+      }
+    }
+    if (success) break;
+  }
+
+  if (success) {
+    await loadOrders(); // recarga la tabla
+    alert('Estado actualizado a ' + newStatus);
+  } else {
+    console.error('No se pudo actualizar el estado del pedido:', lastError);
+    alert('Error cambiando estado del pedido: ' + (lastError.detail || lastError.message || lastError));
+  }
+}
+// Variables globales para el estado de filtros
+let currentFilters = {
+    date: '',
+    week: '',
+    status: ''
+};
+
+// Inicializar filtros cuando el DOM esté listo
+document.addEventListener('DOMContentLoaded', function() {
+    initializeFilters();
+    loadOrders().then(() => {
+        applyFilters(); // Aplicar filtros después de cargar pedidos
+    });
+});
+
+// Configurar event listeners para los filtros
+function initializeFilters() {
+    // Filtro por fecha
+    document.getElementById('filter-date').addEventListener('change', function(e) {
+        currentFilters.date = e.target.value;
+        currentFilters.week = ''; // Limpiar filtro de semana
+        document.getElementById('filter-week').value = '';
+        applyFilters();
+    });
+
+    // Filtro por semana
+    document.getElementById('filter-week').addEventListener('change', function(e) {
+        currentFilters.week = e.target.value;
+        currentFilters.date = ''; // Limpiar filtro de fecha
+        document.getElementById('filter-date').value = '';
+        applyFilters();
+    });
+
+    // Filtro por estado
+    document.getElementById('filter-status').addEventListener('change', function(e) {
+        currentFilters.status = e.target.value;
+        applyFilters();
+    });
+
+    // Botón limpiar filtros
+    document.getElementById('clear-filters').addEventListener('click', clearAllFilters);
+
+    // Botón exportar (opcional)
+    document.getElementById('export-btn').addEventListener('click', exportFilteredData);
+}
+
+// Función principal para aplicar todos los filtros
+function applyFilters() {
+    let filteredOrders = [...orders]; // Copia de todos los pedidos
+
+    // Aplicar filtro por fecha
+    if (currentFilters.date) {
+        filteredOrders = filteredOrders.filter(order => {
+            if (!order.created_at) return false;
+            const orderDate = new Date(order.created_at).toISOString().split('T')[0];
+            return orderDate === currentFilters.date;
+        });
+    }
+
+    // Aplicar filtro por semana
+    if (currentFilters.week) {
+        const [year, week] = currentFilters.week.split('-W');
+        const weekStart = getDateOfISOWeek(parseInt(week), parseInt(year));
+        const weekEnd = new Date(weekStart);
+        weekEnd.setDate(weekStart.getDate() + 6);
+
+        filteredOrders = filteredOrders.filter(order => {
+            if (!order.created_at) return false;
+            const orderDate = new Date(order.created_at);
+            return orderDate >= weekStart && orderDate <= weekEnd;
+        });
+    }
+
+    // Aplicar filtro por estado
+    if (currentFilters.status) {
+        filteredOrders = filteredOrders.filter(order => {
+            const orderStatus = (order.status || '').toString().trim().toLowerCase();
+            return orderStatus === currentFilters.status;
+        });
+    }
+
+    // Renderizar pedidos filtrados
+    renderOrders(filteredOrders);
+    updateFilterIndicator();
+}
+
+// Función para obtener fecha de inicio de semana ISO
+function getDateOfISOWeek(week, year) {
+    const simple = new Date(year, 0, 1 + (week - 1) * 7);
+    const dow = simple.getDay();
+    const ISOweekStart = new Date(simple);
+    
+    if (dow <= 4) {
+        ISOweekStart.setDate(simple.getDate() - simple.getDay() + 1);
+    } else {
+        ISOweekStart.setDate(simple.getDate() + 8 - simple.getDay());
+    }
+    
+    return ISOweekStart;
+}
+
+// Actualizar indicador de filtros activos
+function updateFilterIndicator() {
+    const indicator = document.getElementById('filter-indicator');
+    const filterText = document.getElementById('filter-text');
+    
+    const activeFilters = [];
+    
+    if (currentFilters.date) {
+        activeFilters.push(`Fecha: ${formatDisplayDate(currentFilters.date)}`);
+    }
+    
+    if (currentFilters.week) {
+        activeFilters.push(`Semana: ${currentFilters.week}`);
+    }
+    
+    if (currentFilters.status) {
+        const statusText = {
+            'pending': 'Pendiente',
+            'preparing': 'En preparación',
+            'delivered': 'En entrega',
+            'delivered': 'Entregado',
+            'cancelled': 'Cancelado'
+        }[currentFilters.status] || currentFilters.status;
+        activeFilters.push(`Estado: ${statusText}`);
+    }
+    
+    if (activeFilters.length > 0) {
+        filterText.textContent = activeFilters.join(' | ');
+        indicator.style.display = 'block';
+    } else {
+        indicator.style.display = 'none';
+    }
+}
+
+// Limpiar todos los filtros
+function clearAllFilters() {
+    currentFilters = {
+        date: '',
+        week: '',
+        status: ''
+    };
+    
+    // Limpiar inputs
+    document.getElementById('filter-date').value = '';
+    document.getElementById('filter-week').value = '';
+    document.getElementById('filter-status').value = '';
+    
+    // Ocultar indicador
+    document.getElementById('filter-indicator').style.display = 'none';
+    
+    // Mostrar todos los pedidos
+    renderOrders(orders);
+}
+
+// Formatear fecha para mostrar
+function formatDisplayDate(dateString) {
+    const date = new Date(dateString + 'T00:00:00');
+    return date.toLocaleDateString('es-ES', {
+        weekday: 'long',
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric'
+    });
+}
+
+// Exportar datos filtrados (opcional)
+function exportFilteredData() {
+    let filteredOrders = [...orders];
+    
+    // Aplicar los mismos filtros actuales
+    if (currentFilters.date) {
+        filteredOrders = filteredOrders.filter(order => {
+            if (!order.created_at) return false;
+            const orderDate = new Date(order.created_at).toISOString().split('T')[0];
+            return orderDate === currentFilters.date;
+        });
+    }
+    
+    if (currentFilters.week) {
+        const [year, week] = currentFilters.week.split('-W');
+        const weekStart = getDateOfISOWeek(parseInt(week), parseInt(year));
+        const weekEnd = new Date(weekStart);
+        weekEnd.setDate(weekStart.getDate() + 6);
+
+        filteredOrders = filteredOrders.filter(order => {
+            if (!order.created_at) return false;
+            const orderDate = new Date(order.created_at);
+            return orderDate >= weekStart && orderDate <= weekEnd;
+        });
+    }
+    
+    if (currentFilters.status) {
+        filteredOrders = filteredOrders.filter(order => {
+            const orderStatus = (order.status || '').toString().trim().toLowerCase();
+            return orderStatus === currentFilters.status;
+        });
+    }
+    
+    // Crear CSV
+    const csvContent = convertToCSV(filteredOrders);
+    downloadCSV(csvContent, `pedidos_filtrados_${new Date().toISOString().split('T')[0]}.csv`);
+}
+
+// Funciones auxiliares para exportar
+function convertToCSV(orders) {
+    const headers = ['ID', 'Cliente', 'Teléfono', 'Dirección', 'Total', 'Estado', 'Fecha'];
+    const rows = orders.map(order => [
+        order.id,
+        `"${order.customer_name || ''}"`,
+        `"${order.phone || ''}"`,
+        `"${order.address || ''}"`,
+        order.total || '0',
+        order.status || '',
+        order.created_at ? new Date(order.created_at).toLocaleDateString('es-ES') : ''
+    ]);
+    
+    return [headers, ...rows].map(row => row.join(',')).join('\n');
+}
+
+function downloadCSV(content, filename) {
+    const blob = new Blob([content], { type: 'text/csv;charset=utf-8;' });
+    const link = document.createElement('a');
+    const url = URL.createObjectURL(blob);
+    
+    link.setAttribute('href', url);
+    link.setAttribute('download', filename);
+    link.style.visibility = 'hidden';
+    
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+}
+async function createNewOrder(event) {
+  if (event) event.preventDefault();
+  
+  try {
+    const items = [];
+    document.querySelectorAll('.order-item-row').forEach(row => {
+      const productId = row.querySelector('.order-item-product').value;
+      const quantity = row.querySelector('.order-item-qty').value;
+      if (productId && quantity) {
+        items.push({ product_id: parseInt(productId), quantity: parseInt(quantity) });
+      }
+    });
+
+    if (items.length === 0) {
+      alert('Agrega al menos un producto al pedido');
+      return;
+    }
+
+    const orderData = {
+      customer_name: document.getElementById('order-customer').value,
+      phone: document.getElementById('order-phone').value,
+      address: document.getElementById('order-address').value,
+      items: items,
+      total: parseFloat(document.getElementById('order-total').value),
+      status: 'pending'
+    };
+
+    await apiRequest(API.orders, { method: 'POST', body: orderData });
+    alert('Pedido creado exitosamente');
+    document.getElementById('new-order-form').reset();
+    document.getElementById('order-items-list').innerHTML = '';
+    updateOrderTotal();
+    await loadOrders();
+    
+  } catch (error) {
+    console.error('Error creando pedido:', error);
+    alert('Error al crear pedido: ' + (error.detail || error.message));
+  }
+}
+document.addEventListener('DOMContentLoaded', function() {
+  // ... otro código existente ...
+  
+  // Agregar esto para el botón de crear pedido
+  const createOrderBtn = document.getElementById('create-order-btn');
+  if (createOrderBtn) {
+    createOrderBtn.addEventListener('click', createNewOrder);
+  }
+});
+
+async function saveRecipe(event, isAdmin = false) {
+  if (event) event.preventDefault();
+  
+  try {
+    const prefix = isAdmin ? 'admin-' : '';
+    const productId = document.getElementById(`${prefix}recipe-product-select`).value;
+    const chefName = document.getElementById(`${prefix}recipe-chef`).value;
+    const prepTime = document.getElementById(`${prefix}recipe-prep-time`).value;
+
+    if (!productId) {
+      alert('Selecciona un producto');
+      return;
+    }
+
+    const ingredients = [];
+    const ingredientRows = document.querySelectorAll(`#${prefix}recipe-ingredients-list .recipe-ingredient`);
+    
+    ingredientRows.forEach(row => {
+      const name = row.querySelector('.ingredient-name').value;
+      const quantity = row.querySelector('.ingredient-quantity').value;
+      const unit = row.querySelector('.ingredient-unit').value;
+      
+      if (name && quantity) {
+        ingredients.push({
+          raw_material_name: name,
+          quantity: parseFloat(quantity),
+          unit: unit
+        });
+      }
+    });
+
+    if (ingredients.length === 0) {
+      alert('Agrega al menos un ingrediente');
+      return;
+    }
+
+    const recipeData = {
+      product_id: parseInt(productId),
+      chef_name: chefName,
+      prep_time: prepTime,
+      ingredients: ingredients
+    };
+
+    await apiRequest(API.recipes, { method: 'POST', body: recipeData });
+    alert('Receta guardada exitosamente');
+    
+    // Limpiar formulario
+    document.getElementById(`${prefix}recipe-form`).reset();
+    document.getElementById(`${prefix}recipe-ingredients-list`).innerHTML = '';
+    addRecipeIngredient(`${prefix}recipe-ingredients-list`); // Agregar una fila vacía
+    
+    await loadRecipes();
+    
+  } catch (error) {
+    console.error('Error guardando receta:', error);
+    alert('Error al guardar receta: ' + (error.detail || error.message));
+  }
+}
+document.addEventListener('DOMContentLoaded', function() {
+  // ... otro código existente ...
+  
+  // Para el formulario principal de recetas
+  const saveRecipeBtn = document.getElementById('save-recipe-btn');
+  if (saveRecipeBtn) {
+    saveRecipeBtn.addEventListener('click', (e) => saveRecipe(e, false));
+  }
+
+  // Para el formulario admin de recetas (si existe)
+  const saveAdminRecipeBtn = document.getElementById('save-admin-recipe-btn');
+  if (saveAdminRecipeBtn) {
+    saveAdminRecipeBtn.addEventListener('click', (e) => saveRecipe(e, true));
+  }
+});
+
+async function createNewOrder(event) {
+    if (event) event.preventDefault();
+    
+    try {
+        // 1. Recoger datos del formulario (CON LOS IDs CORRECTOS)
+        const customerName = document.getElementById('customer-name').value.trim();
+        const phone = document.getElementById('customer-phone').value.trim();
+        const address = document.getElementById('delivery-address').value.trim();
+        
+        // Validaciones básicas
+        if (!customerName) {
+            alert('El nombre del cliente es requerido');
+            return;
+        }
+        
+        if (!phone) {
+            alert('El teléfono es requerido');
+            return;
+        }
+
+        if (!address) {
+            alert('La dirección de entrega es requerida');
+            return;
+        }
+
+        // 2. Recoger items del pedido
+        const items = [];
+        const itemRows = document.querySelectorAll('#order-items-list .order-item-row');
+        
+        if (itemRows.length === 0) {
+            alert('Agrega al menos un producto al pedido');
+            return;
+        }
+
+        let hasValidItems = false;
+        
+        itemRows.forEach(row => {
+            const productSelect = row.querySelector('.order-item-product');
+            const quantityInput = row.querySelector('.order-item-qty');
+            
+            if (!productSelect || !quantityInput) return;
+            
+            const productId = productSelect.value;
+            const quantity = parseInt(quantityInput.value) || 0;
+            
+            if (productId && quantity > 0) {
+                // Verificar stock disponible
+                const selectedOption = productSelect.selectedOptions[0];
+                const availableStock = parseInt(selectedOption.dataset.stock) || 0;
+                
+                if (quantity > availableStock) {
+                    alert(`Stock insuficiente para ${selectedOption.text}. Disponible: ${availableStock}`);
+                    return;
+                }
+                
+                items.push({
+                    product_id: parseInt(productId),
+                    quantity: quantity
+                });
+                
+                hasValidItems = true;
+            }
+        });
+
+        if (!hasValidItems) {
+            alert('Agrega al menos un producto válido al pedido');
+            return;
+        }
+
+        // 3. Calcular total final
+        const total = parseFloat(document.getElementById('order-total').value) || 0;
+
+        // 4. Preparar datos para enviar
+        const orderData = {
+            customer_name: customerName,
+            phone: phone,
+            address: address,
+            items: items,
+            total: total,
+            status: 'pending'
+        };
+
+        console.log('Enviando pedido:', orderData);
+
+        // 5. Enviar a la API
+        await apiRequest(API.orders, {
+            method: 'POST',
+            body: orderData
+        });
+
+        // 6. Éxito - limpiar y actualizar
+        alert('✅ Pedido creado exitosamente');
+        
+        // Limpiar formulario
+        document.getElementById('order-form').reset();
+        document.getElementById('order-items-list').innerHTML = '';
+        updateOrderTotal();
+        
+        // Recargar lista de pedidos
+        await loadOrders();
+        
+        // Recargar productos (por si cambió el stock)
+        await loadProducts();
+
+    } catch (error) {
+        console.error('Error creando pedido:', error);
+        alert('❌ Error al crear pedido: ' + (error.detail || error.message || 'Error desconocido'));
+    }
+}
+
+//funcion enviar pedido
+async function createNewOrder(event) {
+    if (event) event.preventDefault();
+    
+    try {
+        // 1. Recoger datos del formulario (CON LOS IDs CORRECTOS)
+        const customerName = document.getElementById('customer-name').value.trim();
+        const phone = document.getElementById('customer-phone').value.trim();
+        const address = document.getElementById('delivery-address').value.trim();
+        
+        // Validaciones básicas
+        if (!customerName) {
+            alert('El nombre del cliente es requerido');
+            return;
+        }
+        
+        if (!phone) {
+            alert('El teléfono es requerido');
+            return;
+        }
+
+        if (!address) {
+            alert('La dirección de entrega es requerida');
+            return;
+        }
+
+        // 2. Recoger items del pedido (ESTRUCTURA QUE ESPERA EL BACKEND)
+        const items = [];
+        const itemRows = document.querySelectorAll('#order-items-list .order-item-row');
+        
+        if (itemRows.length === 0) {
+            alert('Agrega al menos un producto al pedido');
+            return;
+        }
+
+        let hasValidItems = false;
+        
+        itemRows.forEach(row => {
+            const productSelect = row.querySelector('.order-item-product');
+            const quantityInput = row.querySelector('.order-item-qty');
+            const subtotalInput = row.querySelector('.order-item-subtotal');
+            
+            if (!productSelect || !quantityInput) return;
+            
+            const productId = productSelect.value;
+            const quantity = parseInt(quantityInput.value) || 0;
+            const price = parseFloat(subtotalInput.value) / quantity || 0; // Calcular precio unitario
+            
+            if (productId && quantity > 0) {
+                // Verificar stock disponible
+                const selectedOption = productSelect.selectedOptions[0];
+                const availableStock = parseInt(selectedOption.dataset.stock) || 0;
+                
+                if (quantity > availableStock) {
+                    alert(`Stock insuficiente para ${selectedOption.text}. Disponible: ${availableStock}`);
+                    return;
+                }
+                
+                // ESTRUCTURA QUE ESPERA EL BACKEND
+                items.push({
+                    product_id: parseInt(productId),
+                    quantity: quantity,
+                    price: price // PRECIO UNITARIO - IMPORTANTE
+                });
+                
+                hasValidItems = true;
+            }
+        });
+
+        if (!hasValidItems) {
+            alert('Agrega al menos un producto válido al pedido');
+            return;
+        }
+
+        // 3. Preparar datos para enviar (EXACTAMENTE como espera el backend)
+        const orderData = {
+            customer_name: customerName,
+            phone: phone,
+            address: address,
+            items: items
+            // NOTA: El backend calcula el total automáticamente
+        };
+
+        console.log('Datos a enviar al backend:', orderData);
+
+        // 4. Enviar a la API
+        const response = await apiRequest(API.orders, {
+            method: 'POST',
+            body: orderData
+        });
+
+        // 5. Éxito - limpiar y actualizar
+        alert('✅ Pedido creado exitosamente. ID: ' + (response.order_id || 'N/A'));
+        
+        // Limpiar formulario
+        document.getElementById('order-form').reset();
+        document.getElementById('order-items-list').innerHTML = '';
+        updateOrderTotal();
+        
+        // Recargar lista de pedidos
+        await loadOrders();
+        
+        // Recargar productos (por si cambió el stock)
+        await loadProducts();
+
+    } catch (error) {
+        console.error('Error completo al crear pedido:', error);
+        alert('❌ Error al crear pedido: ' + (error.detail || error.message || 'Error desconocido'));
+    }
+}
+function createOrderItemElement() {
+    const wrapper = document.createElement('div');
+    wrapper.className = 'mb-2 order-item-row';
+    wrapper.innerHTML = `
+        <div class="d-flex gap-2 align-items-center">
+            <select class="form-select order-item-product" style="flex:1">
+                <option value="">Seleccionar producto</option>
+                ${productOptionsHTML()}
+            </select>
+            <input type="number" class="form-control order-item-qty" value="1" min="1" style="width:100px">
+            <input type="text" class="form-control order-item-subtotal" readonly value="0.00" style="width:120px">
+            <button type="button" class="btn btn-danger btn-sm order-item-remove">
+                <i class="bi bi-trash"></i>
+            </button>
+        </div>
+    `;
+    
+    const sel = wrapper.querySelector('.order-item-product');
+    const qty = wrapper.querySelector('.order-item-qty');
+    const subtotal = wrapper.querySelector('.order-item-subtotal');
+    const remove = wrapper.querySelector('.order-item-remove');
+    
+    function recalc() {
+        const price = parseFloat(sel.selectedOptions[0]?.dataset?.price || 0);
+        const quantity = Math.max(0, parseInt(qty.value || 0));
+        subtotal.value = (price * quantity).toFixed(2);
+        updateOrderTotal();
+    }
+    
+    sel.addEventListener('change', recalc);
+    qty.addEventListener('input', recalc);
+    remove.addEventListener('click', () => {
+        wrapper.remove();
+        updateOrderTotal();
+    });
+    
+    setTimeout(recalc, 0);
+    return wrapper;
+}
+
+async function createNewOrder(event) {
+    if (event) event.preventDefault();
+    
+    try {
+        // 1. Recoger datos del formulario
+        const customerName = document.getElementById('customer-name').value.trim();
+        const phone = document.getElementById('customer-phone').value.trim();
+        const address = document.getElementById('delivery-address').value.trim();
+        
+        if (!customerName || !phone || !address) {
+            alert('Complete todos los datos del cliente');
+            return;
+        }
+
+        // 2. Recoger items del pedido (ESTRUCTURA CORRECTA)
+        const items = [];
+        const itemRows = document.querySelectorAll('#order-items-list .order-item-row');
+        
+        if (itemRows.length === 0) {
+            alert('Agrega al menos un producto al pedido');
+            return;
+        }
+
+        for (const row of itemRows) {
+            const productSelect = row.querySelector('.order-item-product');
+            const quantityInput = row.querySelector('.order-item-qty');
+            
+            if (!productSelect || !quantityInput) continue;
+            
+            const productId = productSelect.value;
+            const quantity = parseInt(quantityInput.value) || 0;
+            
+            if (productId && quantity > 0) {
+                // OBTENER EL PRECIO UNITARIO (no el subtotal)
+                const selectedOption = productSelect.selectedOptions[0];
+                const unitPrice = parseFloat(selectedOption.dataset.price) || 0;
+                
+                // Verificar stock
+                const availableStock = parseInt(selectedOption.dataset.stock) || 0;
+                if (quantity > availableStock) {
+                    alert(`Stock insuficiente para ${selectedOption.text}. Disponible: ${availableStock}`);
+                    return;
+                }
+                
+                // ESTRUCTURA QUE ESPERA EL BACKEND:
+                items.push({
+                    product_id: parseInt(productId),
+                    quantity: quantity,
+                    price: unitPrice  // ← PRECIO UNITARIO, no subtotal
+                });
+            }
+        }
+
+        if (items.length === 0) {
+            alert('Agrega al menos un producto válido al pedido');
+            return;
+        }
+
+        // 3. Preparar datos para enviar
+        const orderData = {
+            customer_name: customerName,
+            phone: phone,
+            address: address,
+            items: items
+        };
+
+        console.log('Enviando pedido:', orderData);
+
+        // 4. Enviar a la API
+        const response = await apiRequest(API.orders, {
+            method: 'POST',
+            body: orderData
+        });
+
+        // 5. Éxito
+        alert('✅ Pedido creado exitosamente');
+        
+        // Limpiar formulario
+        document.getElementById('order-form').reset();
+        document.getElementById('order-items-list').innerHTML = '';
+        updateOrderTotal();
+        
+        // Recargar datos
+        await loadOrders();
+        await loadProducts();
+
+    } catch (error) {
+        console.error('Error creando pedido:', error);
+        alert('❌ Error al crear pedido: ' + (error.detail || error.message || 'Error desconocido'));
+    }
+}
+// En tu DOMContentLoaded, asegúrate de tener esto:
+document.addEventListener('DOMContentLoaded', function() {
+    // ... otro código ...
+    
+    // Event listener para el formulario de pedidos
+    const orderForm = document.getElementById('order-form');
+    if (orderForm) {
+        orderForm.addEventListener('submit', createNewOrder);
+    }
+});
+function productOptionsHTML() {
+    return products.map(p => 
+        `<option value="${p.id}" 
+                data-price="${p.unit_price}" 
+                data-stock="${p.stock}">
+            ${p.name} - $${parseFloat(p.unit_price||0).toFixed(2)} (Stock: ${p.stock})
+        </option>`
+    ).join('');
+}
+function updateOrderTotal() {
+    const items = document.querySelectorAll('#order-items-list .order-item-row');
+    let total = 0;
+    
+    items.forEach(item => {
+        const subtotalInput = item.querySelector('.order-item-subtotal');
+        total += parseFloat(subtotalInput.value || 0);
+    });
+    
+    const totalInput = document.getElementById('order-total');
+    if (totalInput) {
+        totalInput.value = total.toFixed(2);
+    }
+}
+// Al inicio de createNewOrder para verificar datos:
+console.log('Customer:', document.getElementById('customer-name')?.value);
+console.log('Phone:', document.getElementById('customer-phone')?.value);
+console.log('Address:', document.getElementById('delivery-address')?.value);
+
+// Después de recolectar items:
+console.log('Items a enviar:', items);
+
+// Agregar esto al final de tu archivo JavaScript
+document.addEventListener('DOMContentLoaded', function() {
+    initializeProductForm();
+});
+
+function initializeProductForm() {
+    const productForm = document.getElementById('product-form');
+    const productFormSidebar = document.getElementById('product-form-sidebar');
+    
+    if (productForm) {
+        productForm.addEventListener('submit', handleProductSubmit);
+        console.log('✅ Formulario principal de productos inicializado');
+    }
+    
+    if (productFormSidebar) {
+        productFormSidebar.addEventListener('submit', handleProductSubmit);
+        console.log('✅ Formulario sidebar de productos inicializado');
+    }
+    
+    // También agregar validación en tiempo real
+    setupProductFormValidation();
+}
+async function handleProductSubmit(event) {
+    event.preventDefault();
+    console.log('🔄 Intentando agregar producto...');
+    
+    const form = event.target;
+    const submitButton = form.querySelector('button[type="submit"]');
+    
+    // 1. OBTENER DATOS DEL FORMULARIO
+    const productData = {
+        name: getFormValue(form, 'product-name'),
+        unit_price: parseFloat(getFormValue(form, 'product-price') || 0),
+        stock: parseInt(getFormValue(form, 'product-stock') || 0),
+        image: getFormValue(form, 'product-image'),
+        category: getFormValue(form, 'product-category'),
+        description: getFormValue(form, 'product-description')
+    };
+    
+    console.log('📦 Datos del producto:', productData);
+    
+    // 2. VALIDAR DATOS
+    if (!validateProductData(productData)) {
+        return;
+    }
+    
+    // 3. MOSTRAR LOADING
+    const originalText = submitButton.innerHTML;
+    submitButton.innerHTML = '<i class="bi bi-hourglass"></i> Guardando...';
+    submitButton.disabled = true;
+    
+    try {
+        // 4. ENVIAR AL BACKEND
+        console.log('🌐 Enviando a:', API.products);
+        const response = await fetch(API.products, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(productData)
+        });
+        
+        if (!response.ok) {
+            const errorText = await response.text();
+            throw new Error(`Error ${response.status}: ${errorText}`);
+        }
+        
+        const result = await response.json();
+        console.log('✅ Producto agregado:', result);
+        
+        // 5. MOSTRAR MENSAJE DE ÉXITO
+        showAlert('✅ Producto agregado exitosamente', 'success');
+        
+        // 6. LIMPIAR FORMULARIO
+        form.reset();
+        
+        // 7. RECARGAR DATOS
+        await loadProducts();
+        await loadInventoryMovements();
+        
+        // 8. CAMBIAR A PESTAÑA DE PRODUCTOS
+        try {
+            const productsTab = new bootstrap.Tab(document.getElementById('products-tab'));
+            productsTab.show();
+        } catch (tabError) {
+            console.log('No se pudo cambiar de pestaña');
+        }
+        
+    } catch (error) {
+        console.error('❌ Error al agregar producto:', error);
+        showAlert('❌ Error al agregar producto: ' + error.message, 'danger');
+    } finally {
+        // 9. RESTAURAR BOTÓN
+        submitButton.innerHTML = originalText;
+        submitButton.disabled = false;
+    }
+}
+// Función para obtener valores del formulario
+function getFormValue(form, fieldName) {
+    const input = form.querySelector(`[name="${fieldName}"]`);
+    return input ? input.value.trim() : '';
+}
+
+// Función para validar datos del producto
+function validateProductData(productData) {
+    const errors = [];
+    
+    if (!productData.name) {
+        errors.push('El nombre del producto es obligatorio');
+        highlightField('product-name', true);
+    }
+    
+    if (productData.unit_price <= 0) {
+        errors.push('El precio debe ser mayor a 0');
+        highlightField('product-price', true);
+    }
+    
+    if (productData.stock < 0) {
+        errors.push('El stock no puede ser negativo');
+        highlightField('product-stock', true);
+    }
+    
+    if (errors.length > 0) {
+        showAlert('❌ Errores en el formulario:\n' + errors.join('\n'), 'warning');
+        return false;
+    }
+    
+    return true;
+}
+
+// Función para resaltar campos con error
+function highlightField(fieldName, hasError) {
+    const inputs = document.querySelectorAll(`[name="${fieldName}"]`);
+    inputs.forEach(input => {
+        if (hasError) {
+            input.classList.add('is-invalid');
+        } else {
+            input.classList.remove('is-invalid');
+        }
+    });
+}
+
+// Función para mostrar alertas
+function showAlert(message, type = 'info') {
+    // Eliminar alertas anteriores
+    const oldAlerts = document.querySelectorAll('.custom-alert');
+    oldAlerts.forEach(alert => alert.remove());
+    
+    const alertDiv = document.createElement('div');
+    alertDiv.className = `alert alert-${type} custom-alert`;
+    alertDiv.innerHTML = `
+        ${message}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    `;
+    
+    // Agregar al inicio del formulario
+    const forms = document.querySelectorAll('#product-form, #product-form-sidebar');
+    forms.forEach(form => {
+        if (form) {
+            form.prepend(alertDiv);
+        }
+    });
+    
+    // Auto-eliminar después de 5 segundos
+    setTimeout(() => {
+        if (alertDiv.parentElement) {
+            alertDiv.remove();
+        }
+    }, 5000);
+}
+
+// Configurar validación en tiempo real
+function setupProductFormValidation() {
+    const priceInputs = document.querySelectorAll('[name="product-price"]');
+    const stockInputs = document.querySelectorAll('[name="product-stock"]');
+    
+    priceInputs.forEach(input => {
+        input.addEventListener('input', function() {
+            if (this.value <= 0) {
+                this.classList.add('is-invalid');
+            } else {
+                this.classList.remove('is-invalid');
+            }
+        });
+    });
+    
+    stockInputs.forEach(input => {
+        input.addEventListener('input', function() {
+            if (this.value < 0) {
+                this.classList.add('is-invalid');
+            } else {
+                this.classList.remove('is-invalid');
+            }
+        });
+    });
+}
+
+
+// Hacerla global para onclick inline
+if (typeof changeOrderStatus === 'function') window.changeOrderStatus = changeOrderStatus;
+
+</script>
+</body>
+
+</html>
